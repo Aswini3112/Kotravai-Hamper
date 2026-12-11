@@ -1,5 +1,4 @@
 const Order = require('../models/Order');
-const Order = require('../models/Order');
 const Quotation = require('../models/Quotation');
 const Product = require('../models/Product');
 const { sendEmail } = require('../config/email');
