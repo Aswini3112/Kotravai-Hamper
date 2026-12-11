@@ -49,105 +49,111 @@ export default function LoginPage() {
           <span className="font-heading text-2xl font-800 text-white">Kotravai Hamper</span>
         </div>
 
-        {/* Animated gift box — big, opens & products fly out */}
+        {/* Animated gift box — big, contrasting colors, wrapper + lid opens */}
         <div className="flex items-center justify-center flex-1">
-          <div className="relative" style={{ width: 260, height: 320 }}>
+          <div className="relative" style={{ width: 300, height: 360 }}>
 
-            {/* Products flying out when lid opens */}
+            {/* Products flying out */}
             {[
-              { emoji: '🧴', x: -70, y: -120, delay: 0.6, rotate: -20 },
-              { emoji: '📓', x: 60,  y: -140, delay: 0.75, rotate: 15 },
-              { emoji: '🫖', x: -90, y: -80,  delay: 0.9, rotate: -30 },
-              { emoji: '🎋', x: 80,  y: -100, delay: 0.65, rotate: 25 },
-              { emoji: '🕯️', x: 0,   y: -160, delay: 0.8, rotate: 5 },
+              { emoji: '🧴', x: -110, y: -150, delay: 0.5,  rotate: -25, scale: 1.4 },
+              { emoji: '📓', x:  100, y: -160, delay: 0.7,  rotate:  20, scale: 1.3 },
+              { emoji: '🫖', x: -130, y:  -90, delay: 0.9,  rotate: -35, scale: 1.4 },
+              { emoji: '🎁', x:  120, y: -110, delay: 0.65, rotate:  30, scale: 1.2 },
+              { emoji: '🕯️', x:   10, y: -190, delay: 0.8,  rotate:   5, scale: 1.3 },
+              { emoji: '🍵', x:  -60, y: -170, delay: 0.55, rotate: -15, scale: 1.2 },
             ].map((p, i) => (
-              <motion.div
-                key={i}
-                className="absolute text-2xl select-none"
-                style={{ left: '50%', top: '30%', translateX: '-50%' }}
-                animate={{
-                  x: [0, p.x * 0.4, p.x],
-                  y: [0, p.y * 0.6, p.y],
-                  opacity: [0, 1, 1, 0],
-                  rotate: [0, p.rotate],
-                  scale: [0.3, 1.1, 1],
-                }}
-                transition={{
-                  duration: 2.4,
-                  delay: p.delay,
-                  repeat: Infinity,
-                  repeatDelay: 1.6,
-                  ease: 'easeOut',
-                }}
-              >
+              <motion.div key={i} className="absolute select-none pointer-events-none"
+                style={{ left: '50%', top: '35%', fontSize: 28 }}
+                animate={{ x: [0, p.x*0.3, p.x], y: [0, p.y*0.5, p.y], opacity: [0,1,1,0], rotate: [0,p.rotate], scale: [0.2,p.scale,p.scale*0.8] }}
+                transition={{ duration: 2.5, delay: p.delay, repeat: Infinity, repeatDelay: 2, ease: 'easeOut' }}>
                 {p.emoji}
               </motion.div>
             ))}
 
-            {/* Sparkles */}
+            {/* Sparkles & confetti */}
             {[
-              { x: -50, y: 60,  delay: 0.2 },
-              { x: 90,  y: 50,  delay: 0.5 },
-              { x: 20,  y: 20,  delay: 0.9 },
-              { x: -80, y: 100, delay: 0.3 },
-              { x: 100, y: 110, delay: 0.7 },
+              { ch: '✦', x: -80,  y:  40, delay: 0.2, color: '#FFD700', size: 22 },
+              { ch: '✦', x: 100,  y:  30, delay: 0.5, color: '#FF6B9D', size: 18 },
+              { ch: '●', x: -100, y: 100, delay: 0.3, color: '#7DD3FC', size: 12 },
+              { ch: '●', x:  110, y: 110, delay: 0.7, color: '#FFD700', size: 10 },
+              { ch: '✦', x:   30, y:  10, delay: 0.9, color: '#86EFAC', size: 16 },
+              { ch: '◆', x:  -40, y:  20, delay: 0.4, color: '#FCA5A5', size: 14 },
             ].map((s, i) => (
-              <motion.div
-                key={i}
-                className="absolute text-gold text-lg select-none"
-                style={{ left: '50%', top: '40%' }}
-                animate={{ opacity: [0, 1, 0], scale: [0.5, 1.3, 0.5], x: s.x, y: s.y }}
-                transition={{ duration: 2, repeat: Infinity, delay: s.delay, ease: 'easeInOut' }}
-              >
-                ✦
+              <motion.div key={i} className="absolute select-none pointer-events-none font-bold"
+                style={{ left: '50%', top: '35%', color: s.color, fontSize: s.size }}
+                animate={{ opacity: [0,1,0], scale: [0.5,1.4,0.5], x: s.x, y: s.y }}
+                transition={{ duration: 2, repeat: Infinity, delay: s.delay, ease: 'easeInOut' }}>
+                {s.ch}
               </motion.div>
             ))}
 
-            {/* Full gift box SVG */}
-            <svg viewBox="0 0 260 300" width="260" height="300" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 300 340" width="300" height="340" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stopColor="#E6B84A" />
+                  <stop offset="40%"  stopColor="#FFD700" />
+                  <stop offset="70%"  stopColor="#E6B84A" />
+                  <stop offset="100%" stopColor="#C9960A" />
+                </linearGradient>
+                <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%"   stopColor="#C0392B" />
+                  <stop offset="100%" stopColor="#8B1A2F" />
+                </linearGradient>
+                <linearGradient id="lidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%"   stopColor="#E74C3C" />
+                  <stop offset="100%" stopColor="#C0392B" />
+                </linearGradient>
+              </defs>
 
-              {/* Box body */}
-              <rect x="20" y="140" width="220" height="145" rx="8"
-                fill="#2d5a3d" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
-              {/* Body shine */}
-              <rect x="30" y="150" width="60" height="12" rx="6" fill="rgba(255,255,255,0.07)" />
-              {/* Vertical ribbon on body */}
-              <rect x="118" y="140" width="24" height="145" rx="4" fill="#c9a84c" opacity="0.85" />
-              {/* Horizontal ribbon on body */}
-              <rect x="20" y="195" width="220" height="22" rx="4" fill="#c9a84c" opacity="0.85" />
+              {/* Shadow */}
+              <ellipse cx="150" cy="318" rx="105" ry="14" fill="rgba(0,0,0,0.35)" />
 
-              {/* Lid — animates open (rotates up) */}
-              <motion.g
-                style={{ transformOrigin: '130px 140px' }}
-                animate={{ rotateX: [0, -55, -55, 0] }}
-                transition={{ duration: 4, repeat: Infinity, repeatDelay: 0.5, ease: 'easeInOut' }}
-              >
-                {/* Lid body */}
-                <rect x="10" y="108" width="240" height="40" rx="6"
-                  fill="#3a7055" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-                {/* Lid ribbon vertical */}
-                <rect x="118" y="108" width="24" height="40" rx="4" fill="#c9a84c" opacity="0.85" />
-                {/* Lid shine */}
-                <rect x="22" y="116" width="55" height="10" rx="5" fill="rgba(255,255,255,0.09)" />
+              {/* Box body — rich crimson red */}
+              <rect x="18" y="155" width="264" height="158" rx="10" fill="url(#boxGrad)" stroke="#E74C3C" strokeWidth="1.5" />
+              <rect x="18" y="155" width="264" height="22" rx="10" fill="#D63031" />
+              <rect x="28" y="163" width="80" height="13" rx="7" fill="rgba(255,255,255,0.13)" />
+              <rect x="18" y="288" width="264" height="25" rx="8" fill="rgba(0,0,0,0.18)" />
 
-                {/* Bow left loop */}
-                <ellipse cx="95" cy="108" rx="30" ry="16"
-                  fill="#c9a84c" opacity="0.9" transform="rotate(-18 95 108)" />
-                {/* Bow right loop */}
-                <ellipse cx="165" cy="108" rx="30" ry="16"
-                  fill="#c9a84c" opacity="0.9" transform="rotate(18 165 108)" />
-                {/* Bow center knot */}
-                <ellipse cx="130" cy="108" rx="14" ry="12" fill="#e2b96f" />
-                <ellipse cx="130" cy="108" rx="7" ry="6" fill="#c9a84c" />
+              {/* Ribbon on body */}
+              <rect x="133" y="155" width="34" height="158" rx="7" fill="url(#ribbonGrad)" />
+              <rect x="18"  y="212" width="264" height="28"  rx="7" fill="url(#ribbonGrad)" />
+              <rect x="140" y="162" width="10" height="144" rx="5" fill="rgba(255,255,255,0.28)" />
+
+              {/* Wrapper flaps — peel open */}
+              <motion.g style={{ transformOrigin: '18px 232px' }}
+                animate={{ rotateY: [0, -85, -85, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 1, ease: 'easeInOut', delay: 0.2 }}>
+                <path d="M18 155 L18 313 L-35 295 L-35 173 Z" fill="#9B1D2A" stroke="#C0392B" strokeWidth="1" />
+              </motion.g>
+              <motion.g style={{ transformOrigin: '282px 232px' }}
+                animate={{ rotateY: [0, 85, 85, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 1, ease: 'easeInOut', delay: 0.2 }}>
+                <path d="M282 155 L282 313 L335 295 L335 173 Z" fill="#9B1D2A" stroke="#C0392B" strokeWidth="1" />
               </motion.g>
 
-              {/* Glow burst when open */}
-              <motion.ellipse
-                cx="130" cy="135" rx="60" ry="20"
-                fill="rgba(201,168,76,0.18)"
-                animate={{ opacity: [0, 0.7, 0], scaleX: [0.3, 1.4, 0.3] }}
-                transition={{ duration: 4, repeat: Infinity, repeatDelay: 0.5, delay: 0.5 }}
-              />
+              {/* Lid — flies up */}
+              <motion.g style={{ transformOrigin: '150px 155px' }}
+                animate={{ rotateX: [0, -78, -78, 0], y: [0, -32, -32, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 1, ease: 'easeInOut' }}>
+                <rect x="8" y="116" width="284" height="46" rx="9" fill="url(#lidGrad)" stroke="#FF6B6B" strokeWidth="2" />
+                <rect x="8" y="116" width="284" height="18" rx="9" fill="#E74C3C" />
+                <rect x="20" y="122" width="95" height="12" rx="6" fill="rgba(255,255,255,0.16)" />
+                <rect x="133" y="116" width="34" height="46" rx="7" fill="url(#ribbonGrad)" />
+
+                {/* Bow loops */}
+                <ellipse cx="104" cy="116" rx="42" ry="22" fill="#FFD700" stroke="#FFA500" strokeWidth="1.5" transform="rotate(-22 104 116)" />
+                <ellipse cx="196" cy="116" rx="42" ry="22" fill="#FFD700" stroke="#FFA500" strokeWidth="1.5" transform="rotate(22 196 116)" />
+                <ellipse cx="150" cy="116" rx="22" ry="19" fill="#FFD700" />
+                <ellipse cx="150" cy="116" rx="12" ry="10" fill="#FFA500" />
+                <circle  cx="150" cy="116" r="6" fill="#FFD700" />
+                <path d="M140 116 L122 150 L133 150 L150 116" fill="#FFD700" opacity="0.8" />
+                <path d="M160 116 L178 150 L167 150 L150 116" fill="#FFD700" opacity="0.8" />
+              </motion.g>
+
+              {/* Inner glow burst */}
+              <motion.ellipse cx="150" cy="148" rx="85" ry="22" fill="rgba(255,215,0,0.28)"
+                animate={{ opacity: [0, 0.9, 0], scaleX: [0.2, 1.7, 0.2] }}
+                transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 1, delay: 0.45 }} />
             </svg>
           </div>
         </div>
