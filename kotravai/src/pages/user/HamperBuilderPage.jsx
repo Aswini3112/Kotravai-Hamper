@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Plus, Minus, Trash2, ShoppingBag, AlertTriangle, FileText, Upload } from 'lucide-react'
@@ -23,6 +23,34 @@ export default function HamperBuilderPage() {
   const navigate = useNavigate()
   const [generating, setGenerating] = useState(false)
   const [suggestions, setSuggestions] = useState([])
+  const [logoFile, setLogoFile] = useState(null)
+  const [logoPreview, setLogoPreview] = useState(null)
+  const logoInputRef = useRef(null)
+
+  function handleLogoChange(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      notify.error('File too large', 'Logo must be under 2MB.')
+      return
+    }
+    setLogoFile(file)
+    setLogoPreview(URL.createObjectURL(file))
+    notify.success('Logo uploaded', file.name)
+  }
+
+  function handleLogoDrop(e) {
+    e.preventDefault()
+    const file = e.dataTransfer.files?.[0]
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      notify.error('File too large', 'Logo must be under 2MB.')
+      return
+    }
+    setLogoFile(file)
+    setLogoPreview(URL.createObjectURL(file))
+    notify.success('Logo uploaded', file.name)
+  }
 
   const budgetPercent = calcBudgetPercent(totalCost, budgetPerHamper)
 
@@ -162,10 +190,38 @@ export default function HamperBuilderPage() {
               value={message}
               onChange={e => setMessage(e.target.value)}
             />
-            <div className="border-2 border-dashed border-sage rounded-xl p-6 flex flex-col items-center gap-2 cursor-pointer hover:border-forest transition-colors">
-              <Upload size={20} className="text-muted" />
-              <p className="text-sm font-medium text-charcoal">Upload Company Logo</p>
-              <p className="text-xs text-muted">PNG or SVG, max 2MB</p>
+            <div
+              className="border-2 border-dashed border-sage rounded-xl p-6 flex flex-col items-center gap-2 cursor-pointer hover:border-forest transition-colors"
+              onClick={() => logoInputRef.current?.click()}
+              onDragOver={e => e.preventDefault()}
+              onDrop={handleLogoDrop}
+            >
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/svg+xml,image/jpeg,image/webp"
+                className="hidden"
+                onChange={handleLogoChange}
+              />
+              {logoPreview ? (
+                <div className="flex flex-col items-center gap-2">
+                  <img src={logoPreview} alt="Company logo preview" className="h-16 object-contain rounded-lg border border-sage" />
+                  <p className="text-xs text-forest font-medium">{logoFile?.name}</p>
+                  <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); setLogoFile(null); setLogoPreview(null) }}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <Upload size={20} className="text-muted" />
+                  <p className="text-sm font-medium text-charcoal">Upload Company Logo</p>
+                  <p className="text-xs text-muted">PNG, SVG or JPG · max 2MB · click or drag & drop</p>
+                </>
+              )}
             </div>
           </div>
 
