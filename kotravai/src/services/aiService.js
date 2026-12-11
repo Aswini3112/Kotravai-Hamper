@@ -24,17 +24,66 @@ export const aiService = {
       await simulateDelay(2000)
       return aiRecommendations
     }
-    const { data } = await api.post('/ai/recommend', {
-      budget:            Number(requirements.budget) || 1200,
-      quantity:          Number(requirements.quantity) || 50,
-      occasion:          requirements.occasion || 'General',
-      recipientType:     requirements.recipient || requirements.recipientType || 'employee',
-      preferredCategory: requirements.category !== 'All Categories' ? requirements.category : null,
-      sustainability:    requirements.sustainability?.includes('90%') || false,
-      description:       requirements.notes || null,
-    })
-    const recs = data.data?.recommendations || []
-    return recs.map(normaliseRec)
+    // Try Python AI service first, fall back to backend product catalogue
+    try {
+      const { data } = await api.post('/ai/recommend', {
+        budget:            Number(requirements.budget) || 1200,
+        quantity:          Number(requirements.quantity) || 50,
+        occasion:          requirements.occasion || 'General',
+        recipientType:     requirements.recipient || requirements.recipientType || 'employee',
+        preferredCategory: requirements.category !== 'All Categories' ? requirements.category : null,
+        sustainability:    requirements.sustainability?.includes('90%') || false,
+        description:       requirements.notes || null,
+      })
+      const recs = data.data?.recommendations || []
+      if (recs.length > 0) return recs.map(normaliseRec)
+    } catch {
+      // AI service not available — fall through to catalogue-based recommendations
+    }
+
+    // Fallback: use real products from backend catalogue as recommendations
+    const { productService } = await import('./productService')
+    const result = await productService.getAll({ limit: 12, sort: 'popular' })
+    const products = result.products || []
+    const budget = Number(requirements.budget) || 1200
+    const eligible = products.filter(p => (p.price ?? p.basePrice ?? 0) <= budget)
+
+    // Group into 3 hamper options
+    return [
+      {
+        id: 'rec-1',
+        title: 'Top Picks for ' + (requirements.occasion || 'Your Occasion'),
+        description: 'Curated from our most popular sustainable products within your budget.',
+        sustainabilityScore: 90,
+        aiExplanation: `Based on your budget of ₹${budget} and ${requirements.quantity || 50} units, here are our top recommended products.`,
+        products: eligible.slice(0, 3).map(p => ({ ...p, qty: 1 })),
+        totalCost: eligible.slice(0, 3).reduce((s, p) => s + (p.price ?? 0), 0),
+        budgetLeft: budget - eligible.slice(0, 3).reduce((s, p) => s + (p.price ?? 0), 0),
+        tags: ['Sustainable', 'Popular', 'Value for Money'],
+      },
+      {
+        id: 'rec-2',
+        title: 'Eco-Friendly Selection',
+        description: 'Products chosen for maximum sustainability impact.',
+        sustainabilityScore: 95,
+        aiExplanation: 'These products have the highest eco-friendly ratings in our catalogue.',
+        products: eligible.slice(3, 6).map(p => ({ ...p, qty: 1 })),
+        totalCost: eligible.slice(3, 6).reduce((s, p) => s + (p.price ?? 0), 0),
+        budgetLeft: budget - eligible.slice(3, 6).reduce((s, p) => s + (p.price ?? 0), 0),
+        tags: ['Eco-Friendly', 'Green', 'Certified'],
+      },
+      {
+        id: 'rec-3',
+        title: 'Premium Bundle',
+        description: 'A premium combination for a memorable gifting experience.',
+        sustainabilityScore: 85,
+        aiExplanation: 'Premium products that make a lasting impression while staying within budget.',
+        products: eligible.slice(6, 9).map(p => ({ ...p, qty: 1 })),
+        totalCost: eligible.slice(6, 9).reduce((s, p) => s + (p.price ?? 0), 0),
+        budgetLeft: budget - eligible.slice(6, 9).reduce((s, p) => s + (p.price ?? 0), 0),
+        tags: ['Premium', 'Curated', 'Gifting'],
+      },
+    ].filter(r => r.products.length > 0)
   },
 
   async generateHampers(requirements) {

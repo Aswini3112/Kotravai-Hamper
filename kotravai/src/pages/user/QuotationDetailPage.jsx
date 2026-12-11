@@ -14,6 +14,7 @@ import Input from '../../components/common/Input'
 function PlaceOrderModal({ quotation, onClose, onSuccess }) {
   const { notify } = useNotification()
   const [placing, setPlacing] = useState(false)
+  const [slowWarning, setSlowWarning] = useState(false)
   const [form, setForm] = useState({
     street: '', city: '', state: '', zipCode: '', country: 'India',
     paymentMethod: 'bank_transfer',
@@ -30,6 +31,9 @@ function PlaceOrderModal({ quotation, onClose, onSuccess }) {
       return
     }
     setPlacing(true)
+    setSlowWarning(false)
+    // Show "server waking up" message after 8s
+    const slowTimer = setTimeout(() => setSlowWarning(true), 8000)
     try {
       const order = await orderService.create({
         quotationId: quotation._id || quotation.id,
@@ -48,6 +52,8 @@ function PlaceOrderModal({ quotation, onClose, onSuccess }) {
     } catch (err) {
       notify.error('Order failed', err.message || 'Could not place order.')
     } finally {
+      clearTimeout(slowTimer)
+      setSlowWarning(false)
       setPlacing(false)
     }
   }
@@ -125,11 +131,18 @@ function PlaceOrderModal({ quotation, onClose, onSuccess }) {
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-sage/30 flex gap-3">
-          <Button variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>
-          <Button className="flex-1 gap-2" onClick={handlePlace} loading={placing}>
-            <ShoppingCart size={15} /> Confirm Order
-          </Button>
+        <div className="p-5 border-t border-sage/30 space-y-3">
+          {slowWarning && (
+            <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
+              ⏳ Server is waking up — this may take up to 30 seconds on first request. Please wait…
+            </p>
+          )}
+          <div className="flex gap-3">
+            <Button variant="secondary" className="flex-1" onClick={onClose} disabled={placing}>Cancel</Button>
+            <Button className="flex-1 gap-2" onClick={handlePlace} loading={placing}>
+              <ShoppingCart size={15} /> {placing ? 'Placing Order…' : 'Confirm Order'}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

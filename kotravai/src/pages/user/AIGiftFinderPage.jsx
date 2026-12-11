@@ -63,7 +63,7 @@ export default function AIGiftFinderPage() {
         <p className="text-muted">Describe your gifting needs and get curated sustainable hamper recommendations.</p>
       </div>
 
-      <DemoBanner message="AI Gift Finder is running in demo mode. Connect the Python AI service to enable real recommendations." />
+      <DemoBanner message="AI Gift Finder uses your live product catalogue. Connect the Python AI service for smarter AI-powered recommendations." />
 
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Form */}
