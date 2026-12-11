@@ -1,4 +1,4 @@
-import api, { simulateDelay, IS_DEMO_MODE } from './api'
+import api, { simulateDelay, IS_DEMO_MODE, withRetry } from './api'
 
 // ── Mock users (demo mode only) ───────────────────────────────────────────
 const MOCK_USERS = [
@@ -68,7 +68,7 @@ export const authService = {
       setSession(token, safeUser)
       return { user: safeUser, token }
     }
-    const { data } = await api.post('/auth/login', { email, password })
+    const { data } = await withRetry(() => api.post('/auth/login', { email, password }))
     const normalised = normaliseAuthResponse(data.data)
     setSession(normalised.token, normalised.user)
     return normalised
@@ -86,7 +86,7 @@ export const authService = {
       setSession(token, safeUser)
       return { user: safeUser, token }
     }
-    const { data } = await api.post('/auth/admin/login', { email, password })
+    const { data } = await withRetry(() => api.post('/auth/admin/login', { email, password }))
     const normalised = normaliseAuthResponse(data.data)
     setSession(normalised.token, normalised.user)
     return normalised
@@ -109,7 +109,7 @@ export const authService = {
     }
     // Strip client-only fields before sending to backend
     const { confirmPassword, ...payload } = formData
-    const { data } = await api.post('/auth/register', payload)
+    const { data } = await withRetry(() => api.post('/auth/register', payload))
     const normalised = normaliseAuthResponse(data.data)
     setSession(normalised.token, normalised.user)
     return normalised

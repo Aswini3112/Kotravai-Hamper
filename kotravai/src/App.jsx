@@ -10,6 +10,11 @@ import { ProtectedRoute, GuestRoute } from './routes/ProtectedRoute'
 
 // Global notification stack
 import NotificationStack from './components/common/Notification'
+import ServerWakeupBanner from './components/common/ServerWakeupBanner'
+
+// Wake up Render server on first load
+import { pingServer, IS_DEMO_MODE } from './services/api'
+if (!IS_DEMO_MODE) pingServer()
 
 // Layouts
 import PublicLayout from './components/layout/PublicLayout'
@@ -61,6 +66,7 @@ export default function App() {
       <NotificationProvider>
         <AuthProvider>
           <HamperProvider>
+            <ServerWakeupBanner />
             <NotificationStack />
             <Routes>
               {/* ── Public ───────────────────────────────────────────────── */}
