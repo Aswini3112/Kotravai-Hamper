@@ -54,11 +54,6 @@ export default function LoginPage() {
           </blockquote>
           <p className="text-white/60">AI-powered sustainable corporate gifting for modern businesses.</p>
         </div>
-        <div className="bg-white/10 rounded-2xl p-5">
-          <p className="text-white/80 text-sm font-medium mb-1">Demo credentials</p>
-          <p className="text-white/60 text-xs font-mono">Email: priya@technova.com</p>
-          <p className="text-white/60 text-xs font-mono">Password: demo123</p>
-        </div>
       </div>
 
       {/* Right panel */}
