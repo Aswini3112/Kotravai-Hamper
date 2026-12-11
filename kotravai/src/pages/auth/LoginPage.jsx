@@ -49,72 +49,107 @@ export default function LoginPage() {
           <span className="font-heading text-2xl font-800 text-white">Kotravai Hamper</span>
         </div>
 
-        {/* Animated gift box */}
-        <div className="flex items-center justify-center">
-          <motion.div
-            animate={{ y: [0, -18, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative"
-          >
-            {/* Sparkles */}
+        {/* Animated gift box — big, opens & products fly out */}
+        <div className="flex items-center justify-center flex-1">
+          <div className="relative" style={{ width: 260, height: 320 }}>
+
+            {/* Products flying out when lid opens */}
             {[
-              { top: '-2rem', left: '50%', delay: 0, size: 18 },
-              { top: '10%', left: '-1.5rem', delay: 0.4, size: 12 },
-              { top: '10%', right: '-1.5rem', delay: 0.8, size: 14 },
-            ].map((s, i) => (
+              { emoji: '🧴', x: -70, y: -120, delay: 0.6, rotate: -20 },
+              { emoji: '📓', x: 60,  y: -140, delay: 0.75, rotate: 15 },
+              { emoji: '🫖', x: -90, y: -80,  delay: 0.9, rotate: -30 },
+              { emoji: '🎋', x: 80,  y: -100, delay: 0.65, rotate: 25 },
+              { emoji: '🕯️', x: 0,   y: -160, delay: 0.8, rotate: 5 },
+            ].map((p, i) => (
               <motion.div
                 key={i}
-                className="absolute text-gold"
-                style={{ top: s.top, left: s.left, right: s.right }}
-                animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity, delay: s.delay, ease: 'easeInOut' }}
+                className="absolute text-2xl select-none"
+                style={{ left: '50%', top: '30%', translateX: '-50%' }}
+                animate={{
+                  x: [0, p.x * 0.4, p.x],
+                  y: [0, p.y * 0.6, p.y],
+                  opacity: [0, 1, 1, 0],
+                  rotate: [0, p.rotate],
+                  scale: [0.3, 1.1, 1],
+                }}
+                transition={{
+                  duration: 2.4,
+                  delay: p.delay,
+                  repeat: Infinity,
+                  repeatDelay: 1.6,
+                  ease: 'easeOut',
+                }}
               >
-                <svg width={s.size} height={s.size} viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
-                </svg>
+                {p.emoji}
               </motion.div>
             ))}
 
-            {/* Gift box SVG */}
-            <svg width="160" height="160" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Box lid — animates open */}
-              <motion.g
-                animate={{ rotateX: [0, -35, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                style={{ transformOrigin: '100px 72px' }}
+            {/* Sparkles */}
+            {[
+              { x: -50, y: 60,  delay: 0.2 },
+              { x: 90,  y: 50,  delay: 0.5 },
+              { x: 20,  y: 20,  delay: 0.9 },
+              { x: -80, y: 100, delay: 0.3 },
+              { x: 100, y: 110, delay: 0.7 },
+            ].map((s, i) => (
+              <motion.div
+                key={i}
+                className="absolute text-gold text-lg select-none"
+                style={{ left: '50%', top: '40%' }}
+                animate={{ opacity: [0, 1, 0], scale: [0.5, 1.3, 0.5], x: s.x, y: s.y }}
+                transition={{ duration: 2, repeat: Infinity, delay: s.delay, ease: 'easeInOut' }}
               >
-                {/* Lid body */}
-                <rect x="30" y="55" width="140" height="30" rx="4" fill="#4a7c59" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-                {/* Lid ribbon vertical */}
-                <rect x="93" y="55" width="14" height="30" rx="2" fill="#c9a84c" opacity="0.9" />
-                {/* Bow left loop */}
-                <ellipse cx="80" cy="55" rx="18" ry="10" fill="#c9a84c" opacity="0.9" transform="rotate(-20 80 55)" />
-                {/* Bow right loop */}
-                <ellipse cx="120" cy="55" rx="18" ry="10" fill="#c9a84c" opacity="0.9" transform="rotate(20 120 55)" />
-                {/* Bow center */}
-                <circle cx="100" cy="55" r="8" fill="#e2b96f" />
-              </motion.g>
+                ✦
+              </motion.div>
+            ))}
+
+            {/* Full gift box SVG */}
+            <svg viewBox="0 0 260 300" width="260" height="300" xmlns="http://www.w3.org/2000/svg">
 
               {/* Box body */}
-              <rect x="25" y="85" width="150" height="90" rx="6" fill="#2d5a3d" stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" />
-              {/* Box ribbon vertical */}
-              <rect x="93" y="85" width="14" height="90" rx="2" fill="#c9a84c" opacity="0.8" />
-              {/* Box ribbon horizontal */}
-              <rect x="25" y="118" width="150" height="14" rx="2" fill="#c9a84c" opacity="0.8" />
+              <rect x="20" y="140" width="220" height="145" rx="8"
+                fill="#2d5a3d" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+              {/* Body shine */}
+              <rect x="30" y="150" width="60" height="12" rx="6" fill="rgba(255,255,255,0.07)" />
+              {/* Vertical ribbon on body */}
+              <rect x="118" y="140" width="24" height="145" rx="4" fill="#c9a84c" opacity="0.85" />
+              {/* Horizontal ribbon on body */}
+              <rect x="20" y="195" width="220" height="22" rx="4" fill="#c9a84c" opacity="0.85" />
 
-              {/* Shine on box */}
-              <rect x="35" y="92" width="30" height="8" rx="4" fill="rgba(255,255,255,0.08)" />
-
-              {/* Stars popping out of box */}
+              {/* Lid — animates open (rotates up) */}
               <motion.g
-                animate={{ opacity: [0, 1, 0], y: [0, -20, -40], scale: [0.5, 1, 0.5] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeOut', delay: 0.3 }}
+                style={{ transformOrigin: '130px 140px' }}
+                animate={{ rotateX: [0, -55, -55, 0] }}
+                transition={{ duration: 4, repeat: Infinity, repeatDelay: 0.5, ease: 'easeInOut' }}
               >
-                <text x="82" y="78" fontSize="16" fill="#e2b96f">✦</text>
-                <text x="104" y="70" fontSize="12" fill="#ffffff" opacity="0.7">✦</text>
+                {/* Lid body */}
+                <rect x="10" y="108" width="240" height="40" rx="6"
+                  fill="#3a7055" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
+                {/* Lid ribbon vertical */}
+                <rect x="118" y="108" width="24" height="40" rx="4" fill="#c9a84c" opacity="0.85" />
+                {/* Lid shine */}
+                <rect x="22" y="116" width="55" height="10" rx="5" fill="rgba(255,255,255,0.09)" />
+
+                {/* Bow left loop */}
+                <ellipse cx="95" cy="108" rx="30" ry="16"
+                  fill="#c9a84c" opacity="0.9" transform="rotate(-18 95 108)" />
+                {/* Bow right loop */}
+                <ellipse cx="165" cy="108" rx="30" ry="16"
+                  fill="#c9a84c" opacity="0.9" transform="rotate(18 165 108)" />
+                {/* Bow center knot */}
+                <ellipse cx="130" cy="108" rx="14" ry="12" fill="#e2b96f" />
+                <ellipse cx="130" cy="108" rx="7" ry="6" fill="#c9a84c" />
               </motion.g>
+
+              {/* Glow burst when open */}
+              <motion.ellipse
+                cx="130" cy="135" rx="60" ry="20"
+                fill="rgba(201,168,76,0.18)"
+                animate={{ opacity: [0, 0.7, 0], scaleX: [0.3, 1.4, 0.3] }}
+                transition={{ duration: 4, repeat: Infinity, repeatDelay: 0.5, delay: 0.5 }}
+              />
             </svg>
-          </motion.div>
+          </div>
         </div>
 
         <div>
