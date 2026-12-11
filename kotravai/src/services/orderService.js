@@ -102,6 +102,26 @@ export const orderService = {
     return normaliseOrder(data.data?.order || data.order)
   },
 
+  /**
+   * Place an order directly from hamper items — no quotation needed.
+   * Used by HamperBuilder "Place Order" button.
+   */
+  async placeDirectOrder({ hamperName, quantity, items, deliveryAddress, deliveryDate, paymentMethod }) {
+    if (IS_DEMO_MODE) {
+      await simulateDelay(1200)
+      return {
+        id: `ORD-${Date.now()}`,
+        orderNumber: `ORD-${new Date().getFullYear()}-00001`,
+        date: new Date().toISOString().split('T')[0],
+        status: 'Pending',
+      }
+    }
+    const { data } = await api.post('/orders/direct', {
+      hamperName, quantity, items, deliveryAddress, deliveryDate, paymentMethod,
+    })
+    return normaliseOrder(data.data?.order || data.order)
+  },
+
   async cancel(id, reason = '') {
     if (IS_DEMO_MODE) {
       await simulateDelay(600)

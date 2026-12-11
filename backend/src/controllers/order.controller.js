@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const Order = require('../models/Order');
 const Quotation = require('../models/Quotation');
 const Product = require('../models/Product');
 const { sendEmail } = require('../config/email');
@@ -404,6 +405,83 @@ exports.getOrderStats = async (req, res, next) => {
           averageOrderValue: revenueStats[0]?.averageOrderValue || 0
         }
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Create order directly from items (no quotation required).
+ * Used by HamperBuilder "Place Order" button.
+ */
+exports.createOrderDirect = async (req, res, next) => {
+  try {
+    const {
+      hamperName, quantity, items,
+      deliveryAddress, deliveryDate, paymentMethod, notes,
+    } = req.body;
+
+    if (!items || !items.length) {
+      return res.status(400).json({ success: false, message: 'Items are required' });
+    }
+    if (!deliveryAddress?.street || !deliveryAddress?.city || !deliveryAddress?.state || !deliveryAddress?.zipCode) {
+      return res.status(400).json({ success: false, message: 'Complete delivery address is required' });
+    }
+
+    const qty = Number(quantity) || 1;
+
+    // Build order items — multiply per-hamper qty by number of hampers
+    const orderItems = items.map(item => ({
+      product:      item.product || undefined,
+      name:         item.name,
+      quantity:     (item.quantity ?? item.qty ?? 1) * qty,
+      price:        item.price || 0,
+      customization: item.customization || '',
+    }));
+
+    // Calculate pricing
+    const subtotal    = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
+    const bulkDiscount = qty >= 50 ? subtotal * 0.05 : 0;
+    const customization = 1500;
+    const shipping    = 2500;
+    const gst         = (subtotal - bulkDiscount + customization) * 0.18;
+    const total       = subtotal - bulkDiscount + customization + shipping + gst;
+
+    const pricing = { subtotal, bulkDiscount, customization, shipping, gst, total };
+
+    const order = new Order({
+      customer:     req.user._id,
+      items:        orderItems,
+      pricing,
+      deliveryAddress,
+      deliveryDate: deliveryDate ? new Date(deliveryDate) : undefined,
+      paymentMethod: paymentMethod || 'bank_transfer',
+      notes:        hamperName || notes || '',
+      status:       'pending',
+    });
+
+    await order.save();
+    await order.populate('customer', 'name email company');
+
+    // Send confirmation email (non-blocking)
+    sendEmail({
+      to:       order.customer.email,
+      subject:  `Order Confirmed — ${order.orderNumber}`,
+      template: 'orderConfirmation',
+      data: {
+        customerName: order.customer.name,
+        orderNumber:  order.orderNumber,
+        items:        order.items,
+        pricing:      order.pricing,
+        deliveryDate: order.deliveryDate,
+      },
+    }).catch(err => console.error('Email error:', err));
+
+    res.status(201).json({
+      success: true,
+      message: 'Order placed successfully',
+      data: { order },
     });
   } catch (error) {
     next(error);

@@ -9,6 +9,7 @@ router.use(authenticate);
 router.get('/', orderController.getOrders);
 router.get('/:id', orderController.getOrder);
 router.post('/', orderController.createOrder);
+router.post('/direct', orderController.createOrderDirect);
 router.post('/:id/cancel', orderController.cancelOrder);
 
 // Admin routes
