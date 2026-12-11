@@ -32,11 +32,18 @@ function PlaceOrderModal({ quotation, onClose, onSuccess }) {
     }
     setPlacing(true)
     setSlowWarning(false)
-    // Show "server waking up" message after 8s
     const slowTimer = setTimeout(() => setSlowWarning(true), 8000)
     try {
-      const order = await orderService.create({
-        quotationId: quotation._id || quotation.id,
+      // Always use direct order — avoids "converted quotation" error
+      const order = await orderService.placeDirectOrder({
+        hamperName: quotation.hamperName,
+        quantity:   quotation.quantity || 1,
+        items: (quotation.items || []).map(i => ({
+          name:     i.name,
+          quantity: i.qty ?? i.quantity ?? 1,
+          price:    i.unitPrice ?? i.price ?? 0,
+          product:  i.product || undefined,
+        })),
         deliveryAddress: {
           street:  form.street,
           city:    form.city,
@@ -184,7 +191,8 @@ export default function QuotationDetailPage() {
   if (loading) return <div className="py-20"><Loader className="mx-auto" /></div>
   if (!q) return <div className="py-20 text-center text-muted">Quotation not found.</div>
 
-  const canPlaceOrder = ['Draft', 'Pending', 'Approved'].includes(q.status)
+  // Allow placing order on any status except Rejected/Expired
+  const canPlaceOrder = !['Rejected', 'Expired'].includes(q.status)
   const rows = [
     { label: 'Product Subtotal',   value: q.productSubtotal },
     { label: 'Bulk Discount',      value: q.bulkDiscount > 0 ? -q.bulkDiscount : 0, negative: true },
@@ -313,8 +321,8 @@ export default function QuotationDetailPage() {
         )}
 
         {q.status === 'Converted' && (
-          <div className="flex items-center gap-2 text-sm text-green-700 font-semibold">
-            <CheckCircle2 size={16} /> Order already placed
+          <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2">
+            <CheckCircle2 size={14} /> Previously ordered — you can place a new order above.
           </div>
         )}
       </div>
