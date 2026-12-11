@@ -28,12 +28,14 @@ export default function AdminOrdersPage() {
     if (!newStatus) return
     setUpdating(true)
     try {
-      await orderService.updateStatus(selected.id, newStatus)
+      // Use _id (raw MongoDB id) if available, else fall back to normalised id
+      const orderId = selected._id || selected.id
+      await orderService.updateStatus(orderId, newStatus)
       setOrders(prev => prev.map(o => o.id === selected.id ? { ...o, status: newStatus } : o))
       setSelected(prev => ({ ...prev, status: newStatus }))
-      notify.success('Status updated', `Order ${selected.id} → ${newStatus}`)
-    } catch {
-      notify.error('Error', 'Could not update status.')
+      notify.success('Status updated', `Order → ${newStatus}`)
+    } catch (err) {
+      notify.error('Error', err.message || 'Could not update status.')
     } finally {
       setUpdating(false)
     }
