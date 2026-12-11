@@ -58,7 +58,7 @@ const orderSchema = new mongoose.Schema({
 
 orderSchema.index({ customer: 1, status: 1, createdAt: -1 });
 
-orderSchema.pre('save', async function (next) {
+orderSchema.pre('save', async function () {
   if (!this.orderNumber) {
     const year  = new Date().getFullYear();
     const count = await this.constructor.countDocuments({
@@ -66,7 +66,6 @@ orderSchema.pre('save', async function (next) {
     });
     this.orderNumber = `ORD-${year}-${String(count + 1).padStart(5, '0')}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Order', orderSchema);

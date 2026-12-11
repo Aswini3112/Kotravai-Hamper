@@ -106,11 +106,11 @@ exports.createOrder = async (req, res, next) => {
       });
     }
 
-    // Check quotation status
-    if (quotation.status !== 'accepted') {
+    // Check quotation status — allow draft or accepted (not converted/rejected/expired)
+    if (['converted', 'rejected', 'expired'].includes(quotation.status)) {
       return res.status(400).json({
         success: false,
-        message: 'Quotation must be accepted before creating an order'
+        message: `Cannot place order on a ${quotation.status} quotation`
       });
     }
 
@@ -122,16 +122,11 @@ exports.createOrder = async (req, res, next) => {
       });
     }
 
-    // Check product stock
+    // Check product stock (only for items that have a product reference)
     for (const item of quotation.items) {
+      if (!item.product) continue;
       const product = await Product.findById(item.product);
-      if (!product) {
-        return res.status(400).json({
-          success: false,
-          message: `Product ${item.name} not found`
-        });
-      }
-      if (product.stockQuantity < item.quantity) {
+      if (product && product.stockQuantity < item.quantity) {
         return res.status(400).json({
           success: false,
           message: `Insufficient stock for ${item.name}. Available: ${product.stockQuantity}`

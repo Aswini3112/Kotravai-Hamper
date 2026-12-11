@@ -39,7 +39,7 @@ const quotationSchema = new mongoose.Schema({
 
 quotationSchema.index({ customer: 1, status: 1, createdAt: -1 });
 
-quotationSchema.pre('save', async function (next) {
+quotationSchema.pre('save', async function () {
   if (!this.quotationNumber) {
     const year  = new Date().getFullYear();
     const count = await this.constructor.countDocuments({
@@ -50,7 +50,6 @@ quotationSchema.pre('save', async function (next) {
   if (!this.validUntil) {
     this.validUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
   }
-  next();
 });
 
 module.exports = mongoose.model('Quotation', quotationSchema);

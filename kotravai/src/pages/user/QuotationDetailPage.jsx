@@ -1,34 +1,188 @@
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Download, FileText } from 'lucide-react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Download, ShoppingCart, CheckCircle2, X } from 'lucide-react'
 import { quotationService } from '../../services/quotationService'
+import { orderService } from '../../services/orderService'
 import { formatCurrency, formatDate } from '../../utils/formatters'
+import { useNotification } from '../../context/NotificationContext'
 import Badge from '../../components/common/Badge'
 import Loader from '../../components/common/Loader'
 import Button from '../../components/common/Button'
+import Input from '../../components/common/Input'
 
+// ── Place Order Modal ─────────────────────────────────────────────────────────
+function PlaceOrderModal({ quotation, onClose, onSuccess }) {
+  const { notify } = useNotification()
+  const [placing, setPlacing] = useState(false)
+  const [form, setForm] = useState({
+    street: '', city: '', state: '', zipCode: '', country: 'India',
+    paymentMethod: 'bank_transfer',
+    deliveryDate: '',
+  })
+
+  function set(field, value) {
+    setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  async function handlePlace() {
+    if (!form.street || !form.city || !form.state || !form.zipCode) {
+      notify.error('Missing details', 'Please fill in all delivery address fields.')
+      return
+    }
+    setPlacing(true)
+    try {
+      const order = await orderService.create({
+        quotationId: quotation._id || quotation.id,
+        deliveryAddress: {
+          street:  form.street,
+          city:    form.city,
+          state:   form.state,
+          zipCode: form.zipCode,
+          country: form.country,
+        },
+        deliveryDate:  form.deliveryDate || undefined,
+        paymentMethod: form.paymentMethod,
+      })
+      notify.success('Order placed!', `Order ${order.orderNumber || order.id} confirmed.`)
+      onSuccess(order)
+    } catch (err) {
+      notify.error('Order failed', err.message || 'Could not place order.')
+    } finally {
+      setPlacing(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-charcoal/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-elevated w-full max-w-lg">
+        {/* Header */}
+        <div className="flex items-center justify-between p-5 border-b border-sage/30">
+          <h2 className="font-heading text-lg font-800 text-charcoal">Place Order</h2>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-cream transition-colors">
+            <X size={18} className="text-muted" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {/* Order summary */}
+          <div className="bg-sage/20 rounded-xl p-4">
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Order Summary</p>
+            <div className="flex justify-between text-sm">
+              <span className="text-charcoal">{quotation.hamperName}</span>
+              <span className="font-700 text-charcoal">{formatCurrency(quotation.total)}</span>
+            </div>
+            <p className="text-xs text-muted mt-1">{quotation.quantity} hampers · includes GST & shipping</p>
+          </div>
+
+          {/* Delivery Address */}
+          <div>
+            <p className="text-sm font-semibold text-charcoal mb-3">Delivery Address</p>
+            <div className="space-y-3">
+              <Input
+                label="Street / Building"
+                placeholder="123, MG Road, 2nd Floor"
+                value={form.street}
+                onChange={e => set('street', e.target.value)}
+                required
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <Input label="City" placeholder="Bangalore" value={form.city} onChange={e => set('city', e.target.value)} required />
+                <Input label="State" placeholder="Karnataka" value={form.state} onChange={e => set('state', e.target.value)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Input label="PIN Code" placeholder="560001" value={form.zipCode} onChange={e => set('zipCode', e.target.value)} required />
+                <Input label="Country" value={form.country} onChange={e => set('country', e.target.value)} />
+              </div>
+            </div>
+          </div>
+
+          {/* Payment & Delivery */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-charcoal">Payment Method</label>
+              <select
+                className="input-field text-sm"
+                value={form.paymentMethod}
+                onChange={e => set('paymentMethod', e.target.value)}
+              >
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="upi">UPI</option>
+                <option value="net_banking">Net Banking</option>
+                <option value="credit_card">Credit Card</option>
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-charcoal">Expected Delivery</label>
+              <input
+                type="date"
+                className="input-field text-sm"
+                value={form.deliveryDate}
+                min={new Date().toISOString().split('T')[0]}
+                onChange={e => set('deliveryDate', e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="p-5 border-t border-sage/30 flex gap-3">
+          <Button variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>
+          <Button className="flex-1 gap-2" onClick={handlePlace} loading={placing}>
+            <ShoppingCart size={15} /> Confirm Order
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
 export default function QuotationDetailPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { notify } = useNotification()
   const [q, setQ] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [showOrderModal, setShowOrderModal] = useState(false)
+  const [accepting, setAccepting] = useState(false)
 
   useEffect(() => {
     quotationService.getById(id).then(setQ).finally(() => setLoading(false))
   }, [id])
 
+  async function handleAccept() {
+    setAccepting(true)
+    try {
+      const updated = await quotationService.accept(id)
+      setQ(prev => ({ ...prev, ...updated, status: 'Approved' }))
+      notify.success('Quotation accepted', 'You can now place your order.')
+    } catch (err) {
+      notify.error('Error', err.message)
+    } finally {
+      setAccepting(false)
+    }
+  }
+
+  function handleOrderSuccess(order) {
+    setShowOrderModal(false)
+    navigate('/user/orders')
+  }
+
   if (loading) return <div className="py-20"><Loader className="mx-auto" /></div>
   if (!q) return <div className="py-20 text-center text-muted">Quotation not found.</div>
 
+  const canPlaceOrder = ['Draft', 'Pending', 'Approved'].includes(q.status)
   const rows = [
-    { label: 'Product Subtotal', value: q.productSubtotal },
-    { label: 'Bulk Discount', value: -q.bulkDiscount, negative: true },
-    { label: 'Customisation', value: q.customization },
-    { label: 'Shipping & Handling', value: q.shipping },
-    { label: 'GST (18%)', value: q.gst },
+    { label: 'Product Subtotal',   value: q.productSubtotal },
+    { label: 'Bulk Discount',      value: q.bulkDiscount > 0 ? -q.bulkDiscount : 0, negative: true },
+    { label: 'Customisation',      value: q.customization },
+    { label: 'Shipping & Handling',value: q.shipping },
+    { label: 'GST (18%)',          value: q.gst },
   ]
 
   return (
     <div className="max-w-3xl space-y-6">
+      {/* Header */}
       <div className="flex items-center gap-3">
         <Link to="/user/quotations" className="p-2 rounded-xl bg-cream hover:bg-sage transition-colors">
           <ArrowLeft size={16} className="text-charcoal" />
@@ -40,11 +194,12 @@ export default function QuotationDetailPage() {
         <Badge status={q.status} className="ml-auto" />
       </div>
 
+      {/* Meta cards */}
       <div className="grid sm:grid-cols-3 gap-4">
         {[
-          { label: 'Date', value: formatDate(q.date) },
-          { label: 'Valid Until', value: formatDate(q.expiresOn) },
-          { label: 'Quantity', value: `${q.quantity} hampers` },
+          { label: 'Date',       value: formatDate(q.date) },
+          { label: 'Valid Until',value: formatDate(q.expiresOn) },
+          { label: 'Quantity',   value: `${q.quantity} hampers` },
         ].map(d => (
           <div key={d.label} className="card p-4">
             <p className="text-xs text-muted mb-1">{d.label}</p>
@@ -53,7 +208,7 @@ export default function QuotationDetailPage() {
         ))}
       </div>
 
-      {/* Items */}
+      {/* Items table */}
       <div className="card">
         <div className="p-5 border-b border-sage/30">
           <h2 className="font-heading font-700 text-charcoal">Products</h2>
@@ -68,12 +223,12 @@ export default function QuotationDetailPage() {
             </tr>
           </thead>
           <tbody>
-            {q.items.map(item => (
-              <tr key={item.name}>
+            {(q.items || []).map((item, i) => (
+              <tr key={i}>
                 <td className="table-td">{item.name}</td>
-                <td className="table-td text-right">{item.qty}</td>
-                <td className="table-td text-right">{formatCurrency(item.unitPrice)}</td>
-                <td className="table-td text-right font-semibold">{formatCurrency(item.total)}</td>
+                <td className="table-td text-right">{item.qty ?? item.quantity}</td>
+                <td className="table-td text-right">{formatCurrency(item.unitPrice ?? item.price)}</td>
+                <td className="table-td text-right font-semibold">{formatCurrency(item.total ?? (item.price * (item.qty ?? item.quantity)))}</td>
               </tr>
             ))}
           </tbody>
@@ -109,12 +264,56 @@ export default function QuotationDetailPage() {
         </div>
       )}
 
-      <div className="flex gap-3">
-        <Button className="gap-2"><Download size={15} /> Download PDF</Button>
-        {q.status === 'Approved' && (
-          <Button variant="gold" className="gap-2"><FileText size={15} /> Convert to Order</Button>
+      {/* Action buttons */}
+      <div className="flex gap-3 flex-wrap">
+        <a
+          href={quotationService.getPdfUrl(q._id || q.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex"
+        >
+          <Button variant="secondary" className="gap-2">
+            <Download size={15} /> Download PDF
+          </Button>
+        </a>
+
+        {/* Accept quotation if still Draft/Pending */}
+        {['Draft', 'Pending'].includes(q.status) && (
+          <Button
+            variant="secondary"
+            className="gap-2"
+            onClick={handleAccept}
+            loading={accepting}
+          >
+            <CheckCircle2 size={15} /> Accept Quotation
+          </Button>
+        )}
+
+        {/* Place Order button — available for Draft, Pending and Approved */}
+        {canPlaceOrder && (
+          <Button
+            className="gap-2 flex-1 sm:flex-none"
+            onClick={() => setShowOrderModal(true)}
+          >
+            <ShoppingCart size={15} /> Place Order
+          </Button>
+        )}
+
+        {q.status === 'Converted' && (
+          <div className="flex items-center gap-2 text-sm text-green-700 font-semibold">
+            <CheckCircle2 size={16} /> Order already placed
+          </div>
         )}
       </div>
+
+      {/* Place Order Modal */}
+      {showOrderModal && (
+        <PlaceOrderModal
+          quotation={q}
+          onClose={() => setShowOrderModal(false)}
+          onSuccess={handleOrderSuccess}
+        />
+      )}
     </div>
   )
 }
